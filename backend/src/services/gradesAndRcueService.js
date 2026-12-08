@@ -254,43 +254,45 @@ async function saveStudentRcueResults(studentId, yearLabel = '2026-2027', actorU
           ]
         );
         row = upd.rows[0];
-        const ins = await client.query(
-          `
-          INSERT INTO student_competency_results (
-            academic_year_label,
-            s1_session_id,
-            s2_session_id,
-            student_profile_id,
-            competency_id,
-            s1_score,
-            s1_code,
-            s2_score,
-            s2_code,
-            rcue_average,
-            rcue_code,
-            competency_decision,
-            is_control_locked,
-            calculated_at
-          )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE, NOW())
-          RETURNING *
-          `,
-          [
-            yearLabel,
-            comp.s1_session_id,
-            comp.s2_session_id,
-            studentId,
-            comp.competency_id,
-            comp.s1_score,
-            comp.s1_code,
-            comp.s2_score,
-            comp.s2_code,
-            comp.rcue_average,
-            comp.rcue_code,
-            comp.competency_decision,
-          ]
-        );
-        row = ins.rows[0];
+        } else {
+          const ins = await client.query(
+            `
+            INSERT INTO student_competency_results (
+              academic_year_label,
+              s1_session_id,
+              s2_session_id,
+              student_profile_id,
+              competency_id,
+              s1_score,
+              s1_code,
+              s2_score,
+              s2_code,
+              rcue_average,
+              rcue_code,
+              competency_decision,
+              is_control_locked,
+              calculated_at
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE, NOW())
+            RETURNING *
+            `,
+            [
+              yearLabel,
+              comp.s1_session_id,
+              comp.s2_session_id,
+              studentId,
+              comp.competency_id,
+              comp.s1_score,
+              comp.s1_code,
+              comp.s2_score,
+              comp.s2_code,
+              comp.rcue_average,
+              comp.rcue_code,
+              comp.competency_decision,
+            ]
+          );
+          row = ins.rows[0];
+        
       }
 
       savedCompetencies.push({
@@ -360,45 +362,47 @@ async function saveStudentRcueResults(studentId, yearLabel = '2026-2027', actorU
         ]
       );
       yearDecision = updDec.rows[0];
-      const insDec = await client.query(
-        `
-        INSERT INTO student_year_decisions (
-          academic_year_label,
-          academic_level,
-          student_profile_id,
-          s1_acquired_count,
-          s1_below_8_count,
-          s2_acquired_count,
-          s2_below_8_count,
-          rcue_acquired_count,
-          rcue_below_8_count,
-          system_year_decision,
-          decision_justification,
-          non_acquired_competencies,
-          is_control_locked,
-          decided_by_user_id,
-          decided_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE, $13, NOW())
-        RETURNING *
-        `,
-        [
-          yearLabel,
-          academicLevel,
-          studentId,
-          yearSummary.s1_acquired_count,
-          yearSummary.s1_below_8_count,
-          yearSummary.s2_acquired_count,
-          yearSummary.s2_below_8_count,
-          yearSummary.rcue_acquired_count,
-          yearSummary.rcue_below_8_count,
-          yearSummary.system_year_decision,
-          yearSummary.decision_justification,
-          yearSummary.non_acquired_competencies,
-          actorUserId,
-        ]
-      );
-      yearDecision = insDec.rows[0];
+      } else {
+        const insDec = await client.query(
+          `
+          INSERT INTO student_year_decisions (
+            academic_year_label,
+            academic_level,
+            student_profile_id,
+            s1_acquired_count,
+            s1_below_8_count,
+            s2_acquired_count,
+            s2_below_8_count,
+            rcue_acquired_count,
+            rcue_below_8_count,
+            system_year_decision,
+            decision_justification,
+            non_acquired_competencies,
+            is_control_locked,
+            decided_by_user_id,
+            decided_at
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, FALSE, $13, NOW())
+          RETURNING *
+          `,
+          [
+            yearLabel,
+            academicLevel,
+            studentId,
+            yearSummary.s1_acquired_count,
+            yearSummary.s1_below_8_count,
+            yearSummary.s2_acquired_count,
+            yearSummary.s2_below_8_count,
+            yearSummary.rcue_acquired_count,
+            yearSummary.rcue_below_8_count,
+            yearSummary.system_year_decision,
+            yearSummary.decision_justification,
+            yearSummary.non_acquired_competencies,
+            actorUserId,
+          ]
+        );
+        yearDecision = insDec.rows[0];
+      
     }
 
     await client.query(
@@ -408,7 +412,7 @@ async function saveStudentRcueResults(studentId, yearLabel = '2026-2027', actorU
       `,
       [
         actorUserId,
-        yearDecision.id,
+        yearDecision ? yearDecision.id : null,
         JSON.stringify({
           student_profile_id: studentId,
           academic_year_label: yearLabel,
