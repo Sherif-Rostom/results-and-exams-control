@@ -93,10 +93,10 @@ const data = await apiRequest(`/student/${studentId}/rcue/save`, {
   method: "POST",
   body: JSON.stringify({ year, actor_user_id: 1 }),
 });
-if (data.locked) {
-  setStatus("القرار مقفول (Locked) ولا يمكن إعادة حفظه.", true);
+if (data.locked || data.decision?.locked) {
+  setStatus(data.message || "القرار مقفول (Locked) ولا يمكن تعديله.", true);
 } else {
-  setStatus("تم حفظ قرار RCUE بنجاح.");
+  setStatus(data.message || "تم حفظ قرار RCUE بنجاح.");
 }
 await loadSummary();
 await loadAuditLogs();
@@ -115,10 +115,10 @@ const data = await apiRequest(`/year-decisions/${decisionId}/jury`, {
   method: "PATCH",
   body: JSON.stringify({ jury_decision, jury_notes, actor_user_id: 1 }),
 });
-if (data.decision?.locked) {
-  setStatus("القرار مقفول (Locked) ولا يمكن تعديله.", true);
+if (data.decision?.locked || data.locked) {
+  setStatus(data.message || "القرار مقفول (Locked) ولا يمكن تعديله.", true);
 } else {
-  setStatus("تم تحديث قرار Jury بنجاح.");
+  setStatus(data.message || "تم تحديث قرار Jury بنجاح.");
 }
 await loadSummary();
 await loadAuditLogs();
