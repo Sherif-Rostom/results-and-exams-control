@@ -38,3 +38,7 @@ const PORT = Number(process.env.PORT || 4000);
 app.listen(PORT, () => {
   console.log(`REC Backend listening on http://localhost:${PORT}`);
 });
+
+const setupRouter = require('./routes/setup');
+// ...
+app.use('/api/setup', setupRouter);

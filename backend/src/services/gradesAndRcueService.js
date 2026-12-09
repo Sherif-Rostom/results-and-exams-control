@@ -438,10 +438,12 @@ async function saveStudentRcueResults(studentId, yearLabel = '2026-2027', actorU
   }
 }
 
-async function updateJuryDecision(
-  decisionId,
-  { postJuryCode, juryNotes, lockDecision = false, actorUserId = null, ipAddress = null }
-) {
+async function updateJuryDecision(decisionId, body = {}) {
+  const postJuryCode = body.postJuryCode ?? body.jury_decision ?? null;
+  const juryNotes = body.juryNotes ?? body.jury_notes ?? null;
+  const lockDecision = Boolean(body.lockDecision ?? body.lock_decision ?? body.is_control_locked ?? false);
+  const actorUserId = body.actorUserId ?? body.actor_user_id ?? null;
+  const ipAddress = body.ipAddress ?? body.ip_address ?? null;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

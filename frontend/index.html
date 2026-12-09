@@ -1,106 +1,90 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Results & Exam Control - Frontend Test</title>
-<style>
-body { font-family: Tahoma, Arial, sans-serif; margin: 24px; background: #f5f7fa; color: #1e293b; }
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-input, select, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
-button { background: #0f172a; color: #fff; cursor: pointer; border: none; }
-button.secondary { background: #334155; }
-button:hover { opacity: 0.92; }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; font-size: 13px; }
-th { background: #f8fafc; }
-.badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #e2e8f0; }
-pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم في النتائج والامتحانات - الرئيسية</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      margin: 24px;
+      background: #f5f7fb;
+      color: #0f172a;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step {
+      font-size: 12px;
+      font-weight: bold;
+      color: #1d4ed8;
+    }
+    h1, h2 { margin: 0; }
+    p { margin: 0; color: #475569; font-size: 14px; line-height: 1.6; }
+    a.btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    a.btn:hover { opacity: 0.92; }
+  </style>
 </head>
 <body>
-<h2>لوحة اختبار النتائج وقرارات RCUE / Jury</h2>
+  <div class="wrap">
+    <h1>نظام التحكم في النتائج والامتحانات</h1>
+    <p>اختر الشاشة حسب تسلسل العمل في النظام:</p>
 
-<div class="card">
-<div class="row">
-  <label>رقم الطالب (Student ID):</label>
-  <input id="studentId" type="number" value="4" min="1" style="width:90px" />
-  <label>السنة الأكاديمية:</label>
-  <input id="year" type="text" value="2026-2027" style="width:120px" />
-  <button id="btnLoadSummary">تحميل الملخص</button>
-  <button id="btnSaveRcue" class="secondary">حفظ قرار RCUE</button>
-  <button id="btnLoadAudit" class="secondary">تحديث سجل التدقيق</button>
-</div>
-<p id="statusMsg"></p>
-</div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="step">المرحلة 1</div>
+          <h2>إعدادات السنة والمقررات</h2>
+          <p>تعريف المقررات، العروض الدراسية، مكونات الدرجات، والكفاءات.</p>
+        </div>
+        <a class="btn" href="./setup.html">فتح شاشة الإعدادات</a>
+      </div>
 
-<div class="card">
-<h3>ملخص الطالب وقرار السنة</h3>
-<div id="studentSummary">لم يتم التحميل بعد.</div>
-</div>
+      <div class="card">
+        <div>
+          <div class="step">المرحلة 2</div>
+          <h2>الطلاب والدرجات</h2>
+          <p>تسجيل أو استيراد بيانات الطلاب والقيد وإدخال درجات المكونات.</p>
+        </div>
+        <a class="btn" href="./students-grades.html">فتح شاشة الطلاب والدرجات</a>
+      </div>
 
-<div class="card">
-<h3>تحديث قرار لجنة الممتحنين (Jury Decision)</h3>
-<div class="row">
-  <label>رقم القرار (Decision ID):</label>
-  <input id="decisionId" type="number" value="1" min="1" style="width:90px" />
-  <select id="juryDecision">
-    <option value="ACQUIRED_BY_JURY">ACQUIRED_BY_JURY</option>
-    <option value="ADJOURNED">ADJOURNED</option>
-    <option value="NOT_ACQUIRED">NOT_ACQUIRED</option>
-  </select>
-  <input id="juryNotes" type="text" value="Frontend integration test" style="width:240px" />
-  <button id="btnUpdateJury">حفظ قرار Jury</button>
-</div>
-</div>
-
-<div class="card">
-<h3>الدرجات والمكونات (مع قفل الكنترول)</h3>
-<table>
-  <thead>
-    <tr>
-      <th>Component ID</th>
-      <th>المكون / المادة</th>
-      <th>الدرجة</th>
-      <th>الحالة / القفل</th>
-      <th>إجراء</th>
-    </tr>
-  </thead>
-  <tbody id="gradesBody"></tbody>
-</table>
-</div>
-
-<div class="card">
-<h3>الكفاءات (Competencies / RCUE)</h3>
-<table>
-  <thead>
-    <tr>
-      <th>الكود</th>
-      <th>الاسم</th>
-      <th>الحالة</th>
-    </tr>
-  </thead>
-  <tbody id="compBody"></tbody>
-</table>
-</div>
-
-<div class="card">
-<h3>سجل التدقيق (Audit Logs)</h3>
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>العملية</th>
-      <th>الجدول</th>
-      <th>Entity ID</th>
-      <th>التاريخ</th>
-    </tr>
-  </thead>
-  <tbody id="auditBody"></tbody>
-</table>
-</div>
-
-<script src="app.js"></script>
+      <div class="card">
+        <div>
+          <div class="step">المرحلة 3</div>
+          <h2>نتائج RCUE وقرارات Jury</h2>
+          <p>مراجعة ملخص الطالب، حفظ RCUE، تحديث قرار اللجنة، ومتابعة القفل والتدقيق.</p>
+        </div>
+        <a class="btn" href="./jury-rcue.html">فتح لوحة RCUE / Jury</a>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
