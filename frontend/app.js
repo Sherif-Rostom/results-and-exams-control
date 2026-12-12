@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:4000/api/grades";
+﻿const API_BASE = "http://localhost:4000/api/grades";
 
 const $ = (id) => document.getElementById(id);
 
@@ -212,4 +212,20 @@ const el = document.getElementById("studentId");
 if (el) {
   el.addEventListener("change", () => { clearTimeout(studentIdTimer); if (el.value && typeof loadSummary === "function") loadSummary(); });
   el.addEventListener("input", () => { clearTimeout(studentIdTimer); studentIdTimer = setTimeout(() => { if (el.value && typeof loadSummary === "function") loadSummary(); }, 250); });
+}
+
+function exportYear2S3S4() {
+  const btn = document.getElementById("btnExportYear2S3S4");
+  const prev = btn ? btn.textContent : "";
+  const urlApi = "http://localhost:4000/api/export/year2-s3-s4";
+  if (btn) { btn.disabled = true; btn.textContent = "جاري التصدير..."; }
+  const a = document.createElement("a");
+  a.href = urlApi;
+  a.download = "Year2_S3_S4_Results.xlsx";
+  a.target = "_blank";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1200);
 }

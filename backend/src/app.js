@@ -1,4 +1,5 @@
-import dmPortalResultsRoutes from "./routes/dmPortalResults.mjs";
+﻿import dmPortalResultsRoutes from "./routes/dmPortalResults.mjs";
+import year2ExportRoutes from "./routes/year2Export.mjs";
 ﻿import portalExportRoutes from "./routes/portalExport.js";
 import controlRoutes from "./routes/control.routes.mjs";
 import "dotenv/config";
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use("/api/portal", portalExportRoutes);
 app.use("/api/control", controlRoutes);
 app.use("/api/dm-portal", dmPortalResultsRoutes);
+app.use("/api/export", year2ExportRoutes);
 
 app.get("/health", async (req, res) => {
   try {
@@ -50,3 +52,4 @@ const PORT = Number(process.env.PORT || 4000);
 app.listen(PORT, () => {
   console.log(`REC Backend listening on http://localhost:${PORT}`);
 });
+
