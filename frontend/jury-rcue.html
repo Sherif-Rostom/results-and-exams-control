@@ -131,7 +131,8 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
   <p>ملخص الأداء الأكاديمي، توزيع النتائج، وحالة قرارات اللجان (RCUE / Jury)</p>
 </div>
 <div class="hod-actions">
-  <button type="button" class="hod-export-btn" id="hodExportExcelBtn">تصدير شيت Excel</button>
+  <button type="button" class="hod-export-btn" id="hodExportExcelBtn">????? ??? ????? ??????</button>
+  <button type="button" class="hod-export-btn" id="hodExportYear2Btn" style="background:#1d4ed8;">????? ??? ????? ??????? (S3-S4)</button>
   <button type="button" class="hod-logout-btn" onclick="window.controlLogout && window.controlLogout()">تسجيل خروج</button>
 </div>
 </div>
@@ -297,6 +298,23 @@ const userInput = document.getElementById("loginUsername");
 const passInput = document.getElementById("loginPassword");
 const errorBox = document.getElementById("loginError");
 const hodExportBtn = document.getElementById("hodExportExcelBtn");
+
+const hodExportY2Btn = document.getElementById("hodExportYear2Btn");
+if (hodExportY2Btn) {
+  hodExportY2Btn.addEventListener("click", () => {
+    if (typeof window.exportYear2S3S4 === "function") {
+      window.exportYear2S3S4();
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = "http://localhost:4000/api/export/year2-s3-s4";
+    a.download = "Year2_S3_S4_Results.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+}
+
 let currentRole = null;
 
 const bodyChildren = Array.from(document.body.children).filter(
