@@ -21,11 +21,12 @@ return data;
 }
 
 function renderSummary(data) {
+  if ($("studentName")) { $("studentName").value = (data.student && (data.student.full_name || data.student.full_name_en || data.student.full_name_ar || data.student.name)) || data.full_name || data.full_name_en || data.full_name_ar || data.student_name || ("Student #" + $("studentId").value); }
 const yd = data.year_decision || {};
 if (yd.id) $("decisionId").value = yd.id;
 
 $("studentSummary").innerHTML = `
-<p><strong>الطالب:</strong> ${data.student?.full_name || data.student?.name || "Student #" + $("studentId").value} |
+      <p><strong>الطالب:</strong> ${data.student?.full_name || data.student?.full_name_en || data.student?.full_name_ar || data.full_name || data.full_name_en || data.full_name_ar || data.student_name || ("Student #" + $("studentId").value)} |
    <strong>القرار النظامي:</strong> <span class="badge">${yd.system_year_decision || "-"}</span> |
    <strong>قرار Jury:</strong> <span class="badge">${yd.jury_decision || "-"}</span> |
    <strong>مقفول:</strong> <span class="badge"></span></p>
@@ -205,3 +206,10 @@ document.addEventListener("click", async (event) => {
   }
 });
 
+
+let studentIdTimer = null;
+const el = document.getElementById("studentId");
+if (el) {
+  el.addEventListener("change", () => { clearTimeout(studentIdTimer); if (el.value && typeof loadSummary === "function") loadSummary(); });
+  el.addEventListener("input", () => { clearTimeout(studentIdTimer); studentIdTimer = setTimeout(() => { if (el.value && typeof loadSummary === "function") loadSummary(); }, 250); });
+}

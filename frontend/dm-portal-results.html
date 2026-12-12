@@ -1,0 +1,156 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نتائج DM Portal النهائية — عرض وتعديل</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 20px; background: #f6f8fb; color: #1b2430; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-sync { background: #0f52ba; color: #fff; }
+    .btn-refresh { background: #e5eaf0; color: #1b2430; }
+    .btn-save { background: #198754; color: #fff; padding: 5px 10px; font-size: 12px; }
+    input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: right; font-size: 13px; }
+    th { background: #eef2f7; }
+    td input { width: 100%; box-sizing: border-box; }
+    .status { margin-right: auto; font-weight: bold; }
+    .badge-edited { background: #fff3cd; color: #664d03; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h2>نتائج DM Portal النهائية (المصدر الموحّد للتقارير والملفات)</h2>
+
+  <div class="toolbar">
+    <input id="filterYear" placeholder="السنة الأكاديمية (مثال 2026-2027)" style="width: 190px;" />
+    <input id="filterSearch" placeholder="بحث برقم/اسم الطالب أو المقرر..." style="width: 220px;" />
+    <button class="btn-refresh" onclick="loadResults()">تحديث العرض</button>
+    <button class="btn-sync" onclick="syncFromPortal()">سحب من DM Portal</button>
+    <a href="./index.html" style="margin-right: 8px;">العودة للرئيسية</a>
+    <span id="statusMsg" class="status"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>رقم الطالب</th>
+        <th>اسم الطالب</th>
+        <th>كود المقرر</th>
+        <th>اسم المقرر</th>
+        <th>السنة</th>
+        <th>النتيجة النهائية</th>
+        <th>التقدير / الحالة</th>
+        <th>تعديل يدوي</th>
+        <th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody id="resultsBody">
+      <tr><td colspan="9">جاري التحميل...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    const API_BASE = "http://localhost:4000/api/dm-portal";
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.color = isError ? "#b02a37" : "#198754";
+    }
+
+    async function loadResults() {
+      try {
+        const year = document.getElementById("filterYear").value.trim();
+        const q = document.getElementById("filterSearch").value.trim();
+        const params = new URLSearchParams();
+        if (year) params.set("academic_year", year);
+        if (q) params.set("q", q);
+
+        const res = await fetch(`${API_BASE}/results?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشل تحميل البيانات");
+
+        const tbody = document.getElementById("resultsBody");
+        if (!data.results || !data.results.length) {
+          tbody.innerHTML = '<tr><td colspan="9">لا توجد سجلات محفوظة في الجدول بعد.</td></tr>';
+          setStatus("عدد السجلات: 0");
+          return;
+        }
+
+        tbody.innerHTML = data.results.map((r) => `
+          <tr data-id="${r.id}">
+            <td>${r.student_id}</td>
+            <td><input class="inp-name" value="${escapeAttr(r.student_name || "")}" /></td>
+            <td>${escapeHtml(r.course_code)}</td>
+            <td><input class="inp-course" value="${escapeAttr(r.course_name || "")}" /></td>
+            <td>${escapeHtml(r.academic_year)}</td>
+            <td><input class="inp-score" type="number" step="0.01" value="${r.final_score ?? ""}" /></td>
+            <td><input class="inp-grade" value="${escapeAttr(r.grade || "")}" /></td>
+            <td>${r.manually_edited ? '<span class="badge-edited">معدّل يدوياً</span>' : "أصلي"}</td>
+            <td><button class="btn-save" onclick="saveRow(${r.id}, this)">حفظ</button></td>
+          </tr>
+        `).join("");
+
+        setStatus(`عدد السجلات: ${data.results.length}`);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function syncFromPortal() {
+      try {
+        setStatus("جاري السحب من DM Portal وتحديث الجدول...");
+        const academic_year = document.getElementById("filterYear").value.trim() || undefined;
+        const res = await fetch(`${API_BASE}/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ academic_year }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشلت عملية السحب");
+        setStatus(`تم السحب وتحديث ${data.synced_count} سجل بنجاح.`);
+        await loadResults();
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function saveRow(id, btn) {
+      const tr = btn.closest("tr");
+      const payload = {
+        student_name: tr.querySelector(".inp-name").value,
+        course_name: tr.querySelector(".inp-course").value,
+        final_score: tr.querySelector(".inp-score").value,
+        grade: tr.querySelector(".inp-grade").value,
+      };
+      try {
+        btn.disabled = true;
+        const res = await fetch(`${API_BASE}/results/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "فشل حفظ التعديل");
+        setStatus(`تم حفظ تعديل السجل #${id}`);
+        await loadResults();
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s);
+    }
+
+    loadResults();
+  </script>
+</body>
+</html>

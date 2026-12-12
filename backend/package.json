@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "results-and-exams-control-backend",
   "version": "1.0.0",
   "description": "Backend API for Result and Exam Control System (PostgreSQL 16 + French BUT MMI RCUE & Jury)",
@@ -9,6 +9,8 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "pg": "^8.13.3"
+    "mysql2": "^3.26.4",
+    "pg": "^8.13.3",
+    "xlsx": "^0.18.5"
   }
 }

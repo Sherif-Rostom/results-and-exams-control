@@ -212,11 +212,11 @@
         const offerings = offRes.offerings || [];
 
         $("studentsBody").innerHTML = students.length
-          ? students.map((s) => `<tr><td>${s.id}</td><td>${s.student_code || "-"}</td><td>${s.full_name_ar || "-"}</td><td>${s.academic_level || "-"}</td><td>${s.group_name || "-"}</td></tr>`).join("")
+          ? students.map((s) => `<tr><td>${s.id}</td><td>${s.student_code || "-"}</td><td>${s.full_name_ar || s.full_name_en || "-"}</td><td>${s.academic_level || "-"}</td><td>${s.group_name || "-"}</td></tr>`).join("")
           : `<tr><td colspan="5">لا توجد بيانات</td></tr>`;
 
         $("enrollStudentSelect").innerHTML = students.length
-          ? students.map((s) => `<option value="${s.id}">#${s.id} - ${s.student_code || ""} (${s.full_name_ar || "بدون اسم"})</option>`).join("")
+          ? students.map((s) => `<option value="${s.id}">#${s.id} - ${s.student_code || ""} (${s.full_name_ar || s.full_name_en || "???? ???"})</option>`).join("")
           : `<option value="">لا يوجد طلاب</option>`;
 
         $("enrollOfferingSelect").innerHTML = offerings.length
@@ -308,3 +308,4 @@
   </script>
 </body>
 </html>
+

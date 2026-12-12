@@ -1,0 +1,189 @@
+:root {
+  --bg-page: #f3f6fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf2f9;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-light: #dbe3ef;
+  --royal-blue: #163a8a;
+  --royal-blue-dark: #0d2359;
+  --crimson: #c8102e;
+  --crimson-dark: #990b22;
+  --emerald: #047857;
+  --emerald-bg: #ecfdf5;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --rose: #b91c1c;
+  --rose-bg: #fef2f2;
+  --font-classic: "Times New Roman", Times, "Liberation Serif", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  direction: rtl;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 90% 0%, rgba(22, 58, 138, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 10% 15%, rgba(200, 16, 46, 0.06) 0%, transparent 38%);
+  color: var(--text-main);
+  font-family: var(--font-classic);
+  font-size: 17px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+.ufe-topbar {
+  background: linear-gradient(135deg, var(--royal-blue-dark) 0%, var(--royal-blue) 70%, #1f4fb8 100%);
+  color: #ffffff;
+  border-bottom: 3px solid var(--crimson);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 6px 20px rgba(13, 35, 89, 0.14);
+}
+
+.ufe-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ufe-logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.ufe-brand-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.ufe-brand-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.container {
+  max-width: 1260px;
+  margin: 26px auto;
+  padding: 0 22px 44px;
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+  color: var(--royal-blue-dark);
+  font-family: var(--font-classic);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.card, .panel, .box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--royal-blue);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card:hover, .panel:hover {
+  box-shadow: 0 10px 28px rgba(22, 58, 138, 0.08);
+}
+
+button, .btn, a.btn {
+  font-family: var(--font-classic);
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--royal-blue) 0%, #1e40af 100%);
+  color: #ffffff;
+  border: 1px solid var(--royal-blue-dark);
+  border-radius: 9px;
+  padding: 9px 17px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 3px 10px rgba(22, 58, 138, 0.16);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+button:hover, .btn:hover, a.btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+button.danger, .btn-danger, a.btn-danger {
+  background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+  border-color: var(--crimson-dark);
+}
+
+input, select, textarea {
+  font-family: var(--font-classic);
+  font-size: 16px;
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--royal-blue);
+  box-shadow: 0 0 0 3px rgba(22, 58, 138, 0.14);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border-radius: 10px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  border: 1px solid var(--border-light);
+  padding: 10px 13px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+thead th {
+  background: linear-gradient(180deg, #eef3fa 0%, #e2eaf6 100%);
+  color: var(--royal-blue-dark);
+  font-weight: 700;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8faff;
+}
+
+tbody tr:hover {
+  background-color: #eef4ff;
+}

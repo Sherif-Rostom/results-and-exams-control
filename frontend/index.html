@@ -20,6 +20,92 @@
     #exportWorkbookStatus { font-size: 13px; color: #334155; }
   </style>
   <link rel="stylesheet" href="./css/base.css">
+<style id="homeTypographyAndKeysStyle">
+    body {
+      font-size: 1.08rem;
+    }
+    .stage-label,
+    [class*="stage"],
+    [class*="step-label"] {
+      font-size: 1rem !important;
+      font-weight: 700 !important;
+    }
+    .card h2,
+    .card h3,
+    .stage-card h2,
+    .stage-card h3,
+    [class*="card"] h2,
+    [class*="card"] h3 {
+      font-size: 1.55rem !important;
+      line-height: 1.35 !important;
+      font-weight: 800 !important;
+    }
+    .card p,
+    .stage-card p,
+    [class*="card"] p {
+      font-size: 1.08rem !important;
+      line-height: 1.65 !important;
+    }
+    button,
+    a.btn,
+    .btn,
+    [class*="btn"] {
+      font-size: 1.08rem !important;
+      font-weight: 700 !important;
+      padding: 12px 22px !important;
+      border-radius: 10px !important;
+    }
+    .quick-actions,
+    .bottom-actions,
+    .toolbar-actions,
+    .action-buttons,
+    .actions-row {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 14px !important;
+      margin-top: 22px !important;
+    }
+  </style>
+<style id="toolbarButtonsExactAlignStyle">
+.toolbar {
+display: flex !important;
+flex-wrap: wrap !important;
+align-items: flex-start !important;
+gap: 14px !important;
+margin-top: 16px !important;
+}
+.toolbar a[href="./dm-portal-results.html"],
+.toolbar #exportWorkbookBtn {
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+align-self: flex-start !important;
+min-height: 46px !important;
+padding: 11px 22px !important;
+margin: 0 !important;
+font-family: "Times New Roman", Times, serif !important;
+font-size: 16px !important;
+font-weight: 700 !important;
+line-height: 1.25 !important;
+text-decoration: none !important;
+border-radius: 10px !important;
+border: 1px solid #163a8a !important;
+background: #1d4ed8 !important;
+background-color: #1d4ed8 !important;
+background-image: none !important;
+color: #ffffff !important;
+box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+white-space: nowrap !important;
+cursor: pointer !important;
+}
+.toolbar a[href="./dm-portal-results.html"]:hover,
+.toolbar #exportWorkbookBtn:hover {
+background: #1e40af !important;
+background-color: #1e40af !important;
+}
+</style>
 </head>
 <body>
 <header class="ufe-topbar">
@@ -65,7 +151,8 @@
     </div>
 
     <div class="toolbar">
-      <a id="exportWorkbookBtn" href="http://localhost:4000/api/control/export-xlsx" target="_blank" rel="noopener">تصدير شيت Excel (السنة الأولى - التيرم الأول)</a>
+      <a class="btn" href="./dm-portal-results.html">نتائج DM Portal النهائية (سحب وتعديل)</a>
+<a id="exportWorkbookBtn" href="http://localhost:4000/api/control/export-xlsx" target="_blank" rel="noopener">تصدير شيت Excel (السنة الأولى - التيرم الأول)</a>
       <span id="exportWorkbookStatus" aria-live="polite"></span>
     </div>
   </div>
