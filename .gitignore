@@ -2,5 +2,10 @@
 .env
 .env.*
 *.log
+__pycache__/
+*.pyc
+student_summary_*.csv
+output_s1_s2_populated.xlsx
+control_grades_report.xlsx
 .DS_Store
 Thumbs.db
