@@ -28,7 +28,7 @@ $("studentSummary").innerHTML = `
 <p><strong>الطالب:</strong> ${data.student?.full_name || data.student?.name || "Student #" + $("studentId").value} |
    <strong>القرار النظامي:</strong> <span class="badge">${yd.system_year_decision || "-"}</span> |
    <strong>قرار Jury:</strong> <span class="badge">${yd.jury_decision || "-"}</span> |
-   <strong>مقفول:</strong> <span class="badge">${yd.is_control_locked ? "نعم (Locked)" : "لا"}</span></p>
+   <strong>مقفول:</strong> <span class="badge"></span></p>
 `;
 
 const grades = data.grades || [];
@@ -134,7 +134,7 @@ await apiRequest(`/components/${componentId}/lock`, {
   method: "PATCH",
   body: JSON.stringify({ actor_user_id: 1 }),
 });
-setStatus(`تم قفل المكون ${componentId}.`);
+setStatus(`تم قفل المكون ${componentId} بنجاح.`);
 await loadSummary();
 await loadAuditLogs();
 } catch (err) {
@@ -156,16 +156,52 @@ $("auditBody").innerHTML = logs.length
         <td>${l.created_at}</td>
       </tr>
     `).join("")
-  : `<tr><td colspan="5">لا توجد سجلات.</td></tr>`;
+  : `<tr><td colspan="5">لا توجد سجلات تدقيق.</td></tr>`;
 } catch (err) {
 setStatus(err.message, true);
 }
 }
 
-$("btnLoadSummary").addEventListener("click", loadSummary);
-$("btnSaveRcue").addEventListener("click", saveRcue);
-$("btnUpdateJury").addEventListener("click", updateJury);
-$("btnLoadAudit").addEventListener("click", loadAuditLogs);
+if ($("btnLoadSummary")) $("btnLoadSummary").addEventListener("click", loadSummary);
+if ($("btnSaveRcue")) $("btnSaveRcue").addEventListener("click", saveRcue);
+if ($("btnUpdateJury")) $("btnUpdateJury").addEventListener("click", updateJury);
+if ($("btnLoadAudit")) $("btnLoadAudit").addEventListener("click", loadAuditLogs);
 
-loadSummary();
-loadAuditLogs();
+if ($("btnLoadSummary")) loadSummary();
+if ($("btnLoadAudit")) loadAuditLogs();
+document.addEventListener("click", async (event) => {
+  const btn = event.target.closest("#exportWorkbookBtn");
+  if (!btn) return;
+  const statusEl = document.getElementById("exportWorkbookStatus");
+  const originalText = btn.textContent;
+  try {
+    btn.disabled = true;
+    btn.textContent = "جاري التصدير...";
+    if (statusEl) statusEl.textContent = "";
+
+    const courseAliasMapKey = "Y1_S1_COURSE_ALIAS_MAP";
+    const res = await fetch(`http://localhost:4000/api/control/export-xlsx?course_alias_map=${encodeURIComponent(courseAliasMapKey)}`);
+    if (!res.ok) {
+      throw new Error("فشل التصدير (" + res.status + ")");
+    }
+
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "control_grades_report.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => window.URL.revokeObjectURL(url), 1500);
+
+    if (statusEl) statusEl.textContent = "تم التحميل بنجاح.";
+  } catch (err) {
+    console.error("Export error:", err);
+    if (statusEl) statusEl.textContent = err?.message || "خطأ أثناء التصدير.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+});
+
