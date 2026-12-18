@@ -108,9 +108,10 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
 </style>
 </head>
 <body>
+<script src="./i18n.js"></script>
 <div id="loginOverlay">
 <form class="login-card" id="demoLoginForm">
-<h2>تسجيل الدخول</h2>
+<h2 style="margin:0; font-size:20px; line-height:1.3;">لوحة اختبار النتائج وقرارات RCUE / Jury</h2>
 <p>Results &amp; Exams Control</p>
 <div class="login-field">
   <label for="loginUsername">اسم المستخدم (Username)</label>
@@ -145,7 +146,7 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
 <div class="hod-charts-grid">
 <div class="hod-card">
   <h3>توزيع حالات الطلاب (Donut Chart)</h3>
-  <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; margin:0 0 14px;">
     <svg width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="توزيع حالات الطلاب">
       <circle cx="85" cy="85" r="60" fill="none" stroke="#e2e8f0" stroke-width="22"></circle>
       <circle cx="85" cy="85" r="60" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="318.5 377" stroke-dashoffset="0" transform="rotate(-90 85 85)"></circle>
@@ -201,9 +202,10 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
     </div>
   </div>
 </header>
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+  <div style="display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; width:100%; box-sizing:border-box; margin:0 0 14px;">
   <h2 style="margin:0;">لوحة اختبار النتائج وقرارات RCUE / Jury</h2>
-  <a href="./index.html" style="background:#0f172a; color:#fff; text-decoration:none; padding:8px 14px; border-radius:6px; font-size:14px; font-weight:bold;">العودة للرئيسية</a>
+  <a href="./transcript.html" target="_blank" style="background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:13px; font-weight:bold; white-space:nowrap;">كشف الدرجات (Transcript)</a>
+  <a href="./index.html" style="background:#0f172a; color:#fff; text-decoration:none; padding:8px 14px; border-radius:6px; font-size:14px; font-weight:bold; white-space:nowrap; flex-shrink:0; margin-inline-start:auto;"><span data-i18n="backHomeBtn">العودة للرئيسية</span></a>
 </div>
 
 <div class="card">
@@ -421,6 +423,193 @@ setAppVisible(false, null);
 })();
 </script>
 <button id="btnExportYear2S3S4" type="button" class="btn btn-primary" onclick="exportYear2S3S4()">تصدير نتائج السنة الثانية (S3-S4)</button>
-</body>
-</html>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.UFE_I18N) return;
+  window.UFE_I18N.renderSwitcher(".ufe-topbar") || window.UFE_I18N.renderSwitcher(".hod-actions");
+  window.UFE_I18N.setLang(window.UFE_I18N.getLang());
+});
+</script>
+
+<!-- UFE_JURY_RCUE_LOCK -->
+<style id="ufe-jury-rcue-css">
+  .ufe-topbar, header { overflow: visible !important; position: relative !important; z-index: 990 !important; }
+  .ufe-jury-dd { position: relative !important; display: inline-block !important; z-index: 1000 !important; }
+  .ufe-jury-btn {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    background: #1e3a8a !important; color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.28) !important; border-radius: 8px !important;
+    padding: 7px 14px !important; font-size: 13px !important; font-weight: 700 !important;
+    cursor: pointer !important; white-space: nowrap !important; width: auto !important;
+  }
+  .ufe-jury-menu {
+    display: none; position: absolute !important; top: calc(100% + 6px) !important;
+    right: 0 !important; left: auto !important;
+    min-width: 220px !important; width: max-content !important; max-width: 320px !important;
+    background: #0f172a !important; border: 1px solid rgba(148,163,184,0.45) !important;
+    border-radius: 10px !important; padding: 6px !important;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.45) !important;
+    flex-direction: column !important; gap: 5px !important; z-index: 10002 !important;
+  }
+  .ufe-jury-dd.is-open .ufe-jury-menu { display: flex !important; }
+  .ufe-jury-menu a, .ufe-jury-menu button {
+    display: flex !important; align-items: center !important; justify-content: flex-start !important;
+    width: 100% !important; box-sizing: border-box !important;
+    padding: 9px 12px !important; border-radius: 7px !important;
+    color: #f8fafc !important; background: rgba(255,255,255,0.08) !important;
+    border: none !important; text-decoration: none !important;
+    font-size: 13px !important; font-weight: 600 !important;
+    cursor: pointer !important; white-space: nowrap !important;
+  }
+  .ufe-jury-menu a:hover, .ufe-jury-menu button:hover { background: rgba(59,130,246,0.35) !important; }
+</style>
+<script>
+(function () {
+  function curLang() {
+    var l = (document.documentElement.getAttribute("lang") || localStorage.getItem("ufe_lang") || "ar").toLowerCase();
+    return (l === "en" || l === "fr") ? l : "ar";
+  }
+
+  function syncNavDropdown(l) {
+    var header = document.querySelector("header.ufe-topbar, header");
+    if (!header) return;
+    header.querySelectorAll(".ufe-nav-dd, .ufe-jury-dd").forEach(function (d) { d.remove(); });
+    var navEls = Array.from(header.querySelectorAll("a[href]")).filter(function (a) {
+      if (a.closest("[data-lang-switcher]") || a.closest("[data-lang-floating]")) return false;
+      var href = (a.getAttribute("href") || "").trim();
+      return href && !href.startsWith("#") && !href.startsWith("javascript:");
+    });
+    if (navEls.length === 0) return;
+
+    var box = document.createElement("div");
+    box.className = "ufe-jury-dd";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ufe-jury-btn";
+    btn.textContent = l === "ar" ? "التنقل السريع ▾" : (l === "fr" ? "Navigation ▾" : "Navigation ▾");
+
+    var menu = document.createElement("div");
+    menu.className = "ufe-jury-menu";
+
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      box.classList.toggle("is-open");
+    });
+
+    navEls.forEach(function (lnk) {
+      var href = (lnk.getAttribute("href") || "").toLowerCase();
+      if (/index\.html/.test(href)) {
+        lnk.textContent = l === "ar" ? "الرئيسية" : (l === "fr" ? "Accueil" : "Home");
+      } else if (/transcript\.html/.test(href)) {
+        lnk.textContent = l === "ar" ? "كشف الدرجات (Transcript)" : (l === "fr" ? "Releve de notes (Transcript)" : "Student Transcript");
+      }
+      lnk.removeAttribute("style");
+      lnk.className = "";
+      menu.appendChild(lnk);
+    });
+
+    box.appendChild(btn);
+    box.appendChild(menu);
+    var sw = header.querySelector("[data-lang-switcher]");
+    header.insertBefore(box, sw || header.firstChild);
+  }
+
+  function sealJuryTexts() {
+    var l = curLang();
+    syncNavDropdown(l);
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node, list = [];
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement) continue;
+      if (node.parentElement.closest("script, style, input, select, option")) continue;
+      list.push(node);
+    }
+
+    list.forEach(function (n) {
+      var raw = n.nodeValue || "";
+      var t = raw.replace(/\s+/g, " ").trim();
+      if (!t || t === "-") return;
+
+      if (/^:?\s*(studentlabel|student|etudiant|étudiant)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "الطالب:" : (l === "fr" ? "Etudiant :" : "Student:");
+        return;
+      }
+      if (/^:?\s*(systemdecisionlabel|system\s*decision|decision\s*systeme|décision\s*système)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "قرار النظام:" : (l === "fr" ? "Decision systeme :" : "System Decision:");
+        return;
+      }
+      if (/^:?\s*(jurydecisionlabel|jury\s*decision|decision\s*jury|décision\s*jury)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "قرار Jury:" : (l === "fr" ? "Decision Jury :" : "Jury Decision:");
+        return;
+      }
+      if (/^:?\s*(lockedlabel|lock\s*status|verrouillage)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "حالة القفل:" : (l === "fr" ? "Verrouillage :" : "Lock Status:");
+        return;
+      }
+      if (/^:?\s*(student\s*id|id\s*etudiant|id\s*étudiant)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "رقم الطالب (Student ID):" : (l === "fr" ? "ID Etudiant :" : "Student ID:");
+        return;
+      }
+      if (/^:?\s*(academic\s*year|annee\s*academique|année\s*académique)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "السنة الأكاديمية:" : (l === "fr" ? "Annee Academique :" : "Academic Year:");
+        return;
+      }
+      if (/^:?\s*(decision\s*id|id\s*decision|id\s*décision)\s*:?$/i.test(t)) {
+        n.nodeValue = l === "ar" ? "رقم القرار (Decision ID):" : (l === "fr" ? "ID Decision :" : "Decision ID:");
+        return;
+      }
+      if (/loadingsummary/i.test(t) && t.length < 30) {
+        n.nodeValue = l === "ar" ? "جاري تحميل الملخص..." : (l === "fr" ? "Chargement du resume..." : "Loading summary...");
+        return;
+      }
+      if (/resume charge avec succes/i.test(t)) {
+        n.nodeValue = "Resume charge avec succes.";
+        return;
+      }
+      if (/resume etudiant et decision annuelle/i.test(t)) {
+        n.nodeValue = "Resume Etudiant et Decision Annuelle";
+        return;
+      }
+      if (/enregistrer la decision rcue/i.test(t)) {
+        n.nodeValue = "Enregistrer la Decision RCUE";
+        return;
+      }
+      if (/enregistrer la decision du jury/i.test(t)) {
+        n.nodeValue = "Enregistrer la Decision du Jury";
+        return;
+      }
+      if (/mettre a jour la decision du jury/i.test(t)) {
+        n.nodeValue = "Mettre a Jour la Decision du Jury";
+        return;
+      }
+      if (/^note$/i.test(t) && n.parentElement && n.parentElement.closest("thead, th")) {
+        n.nodeValue = l === "ar" ? "الدرجة" : (l === "fr" ? "Note" : "Grade");
+      }
+    });
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (!ev.target || !ev.target.closest || !ev.target.closest(".ufe-jury-dd")) {
+      document.querySelectorAll(".ufe-jury-dd.is-open").forEach(function (b) { b.classList.remove("is-open"); });
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function () {
+    sealJuryTexts();
+    setTimeout(sealJuryTexts, 200);
+    setTimeout(sealJuryTexts, 600);
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest && (ev.target.closest("[data-lang-switcher]") || ev.target.closest("[data-lang-floating]") || ev.target.closest("button"))) {
+      setTimeout(sealJuryTexts, 120);
+      setTimeout(sealJuryTexts, 350);
+    }
+  });
+})();
+</script>
+</body>

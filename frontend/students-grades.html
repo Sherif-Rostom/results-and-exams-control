@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -148,6 +148,7 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
 </style>
 </head>
 <body>
+<script src="./i18n.js"></script>
 <div id="loginOverlay">
 <form class="login-card" id="demoLoginForm">
 <h2>تسجيل الدخول</h2>
@@ -246,7 +247,8 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
         <h1>المرحلة 2: تسجيل الطلاب والقيد وإدخال الدرجات</h1>
         <div id="statusMsg"></div>
       </div>
-      <a class="link-btn" href="./index.html">العودة للرئيسية</a>
+      <a href="./transcript.html" target="_blank" style="background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:13px; font-weight:bold; white-space:nowrap;">كشف الدرجات (Transcript)</a>
+  <a class="link-btn" href="./index.html"><span data-i18n="backHomeBtn">العودة للرئيسية</span></a>
     </div>
 
     <div class="grid-3">
@@ -585,6 +587,15 @@ setAppVisible(false, null);
 };
 })();
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.UFE_I18N) return;
+  window.UFE_I18N.renderSwitcher(".ufe-topbar") || window.UFE_I18N.renderSwitcher(".hod-actions");
+  window.UFE_I18N.setLang(window.UFE_I18N.getLang());
+});
+</script>
+
 </body>
 </html>
 

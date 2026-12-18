@@ -26,10 +26,10 @@ const yd = data.year_decision || {};
 if (yd.id) $("decisionId").value = yd.id;
 
 $("studentSummary").innerHTML = `
-      <p><strong>الطالب:</strong> ${data.student?.full_name || data.student?.full_name_en || data.student?.full_name_ar || data.full_name || data.full_name_en || data.full_name_ar || data.student_name || ("Student #" + $("studentId").value)} |
-   <strong>القرار النظامي:</strong> <span class="badge">${yd.system_year_decision || "-"}</span> |
-   <strong>قرار Jury:</strong> <span class="badge">${yd.jury_decision || "-"}</span> |
-   <strong>مقفول:</strong> <span class="badge"></span></p>
+      <p><strong>${window.UFE_I18N ? window.UFE_I18N.t("studentLabel") : "الطالب:"}</strong> ${data.student?.full_name || data.student?.full_name_en || data.student?.full_name_ar || data.full_name || data.full_name_en || data.full_name_ar || data.student_name || ("Student #" + $("studentId").value)} |
+   <strong>${window.UFE_I18N ? window.UFE_I18N.t("systemDecisionLabel") : "القرار النظامي:"}</strong> <span class="badge">${yd.system_year_decision || "-"}</span> |
+   <strong>${window.UFE_I18N ? window.UFE_I18N.t("juryDecisionLabel") : "قرار Jury:"}</strong> <span class="badge">${yd.jury_decision || "-"}</span> |
+   <strong>${window.UFE_I18N ? window.UFE_I18N.t("lockedLabel") : "مقفول:"}</strong> <span class="badge"></span></p>
 `;
 
 const grades = data.grades || [];
@@ -76,7 +76,7 @@ $("compBody").innerHTML = comps.length
 async function loadSummary() {
 const studentId = $("studentId").value;
 try {
-setStatus("جاري تحميل الملخص...");
+setStatus((window.UFE_I18N ? window.UFE_I18N.t("loadingSummary") : "جاري تحميل الملخص..."));
 const data = await apiRequest(`/student/${studentId}/summary`);
 renderSummary(data);
 setStatus("تم تحميل الملخص بنجاح.");
@@ -229,3 +229,28 @@ function exportYear2S3S4() {
   a.remove();
   setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1200);
 }
+
+
+function exportYear3S5() {
+const btn = document.getElementById("btnExportYear3S5") || document.getElementById("hodExportYear3Btn");
+const prev = btn ? btn.textContent : "";
+const urlApi = "http://localhost:4000/api/export/year3-s5";
+if (btn) { btn.disabled = true; btn.textContent = "???? ???????..."; }
+const a = document.createElement("a");
+a.href = urlApi;
+a.download = "Year3_S5_Results.xlsx";
+a.target = "_blank";
+a.rel = "noopener";
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1200);
+}
+
+document.addEventListener("click", (ev) => {
+const targetBtn = ev.target && ev.target.closest && ev.target.closest("#hodExportYear3Btn");
+if (targetBtn) {
+ev.preventDefault();
+exportYear3S5();
+}
+});

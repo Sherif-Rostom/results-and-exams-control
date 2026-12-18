@@ -1,7 +1,9 @@
 ﻿import dmPortalResultsRoutes from "./routes/dmPortalResults.mjs";
 import year2ExportRoutes from "./routes/year2Export.mjs";
+import year3ExportRoutes from "./routes/year3Export.mjs";
 ﻿import portalExportRoutes from "./routes/portalExport.js";
 import controlRoutes from "./routes/control.routes.mjs";
+import transcriptRoutes from "./routes/transcript.mjs";
 import "dotenv/config";
 import express from "express";
 import { createRequire } from "module";
@@ -23,8 +25,10 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use("/api/portal", portalExportRoutes);
 app.use("/api/control", controlRoutes);
+app.use("/api/transcript", transcriptRoutes);
 app.use("/api/dm-portal", dmPortalResultsRoutes);
 app.use("/api/export", year2ExportRoutes);
+app.use("/api/export", year3ExportRoutes);
 
 app.get("/health", async (req, res) => {
   try {

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -150,6 +150,7 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
 </style>
 </head>
 <body>
+<script src="./i18n.js"></script>
 <div id="loginOverlay">
 <form class="login-card" id="demoLoginForm">
 <h2>تسجيل الدخول</h2>
@@ -248,7 +249,7 @@ box-shadow: 0 6px 18px rgba(15,23,42,.06);
         <h1>المرحلة 1: إعدادات السنة الدراسية والمقررات والعروض</h1>
         <div id="statusMsg"></div>
       </div>
-      <a class="link-btn" href="./index.html">العودة للرئيسية</a>
+      <a class="link-btn" href="./index.html"><span data-i18n="backHomeBtn">العودة للرئيسية</span></a>
     </div>
 
     <div class="grid-3">
@@ -587,5 +588,169 @@ setAppVisible(false, null);
 };
 })();
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.UFE_I18N) return;
+  window.UFE_I18N.renderSwitcher(".ufe-topbar") || window.UFE_I18N.renderSwitcher(".hod-actions");
+  window.UFE_I18N.setLang(window.UFE_I18N.getLang());
+});
+</script>
+
+<!-- UFE_SETUP_FINAL_FIX -->
+<style id="ufe-setup-panel-css">
+  .ufe-topbar { overflow: visible !important; position: relative !important; z-index: 990 !important; }
+  .ufe-dd-box { position: relative !important; display: inline-block !important; z-index: 1000 !important; }
+  .ufe-dd-trigger {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    background: #1e3a8a !important; color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.28) !important; border-radius: 8px !important;
+    padding: 7px 14px !important; font-size: 13px !important; font-weight: 700 !important;
+    cursor: pointer !important; white-space: nowrap !important; width: auto !important;
+  }
+  .ufe-dd-panel {
+    display: none; position: absolute !important; top: calc(100% + 6px) !important;
+    right: 0 !important; left: auto !important;
+    min-width: 195px !important; width: max-content !important; max-width: 260px !important;
+    background: #0f172a !important; border: 1px solid rgba(148,163,184,0.45) !important;
+    border-radius: 10px !important; padding: 6px !important;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.45) !important;
+    flex-direction: column !important; gap: 4px !important; z-index: 10001 !important;
+  }
+  .ufe-dd-box.is-open .ufe-dd-panel { display: flex !important; }
+  .ufe-dd-panel a.ufe-dd-home-item {
+    display: block !important; width: 100% !important; box-sizing: border-box !important;
+    padding: 9px 12px !important; border-radius: 7px !important;
+    color: #ffffff !important; background: #1d4ed8 !important;
+    text-decoration: none !important; font-size: 13px !important; font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  .ufe-dd-panel a.ufe-dd-home-item:hover { background: #2563eb !important; }
+</style>
+<script>
+(function () {
+  function curLang() {
+    var l = (document.documentElement.getAttribute("lang") || localStorage.getItem("ufe_lang") || "ar").toLowerCase();
+    return (l === "en" || l === "fr") ? l : "ar";
+  }
+
+  function menuLabel(l) {
+    return l === "ar" ? "التنقل السريع ▾" : "Navigation ▾";
+  }
+
+  function homeLabel(l) {
+    if (l === "fr") return "Retour a l'accueil";
+    if (l === "en") return "Back to Home";
+    return "الرئيسية";
+  }
+
+  function syncSetup() {
+    var l = curLang();
+    var header = document.querySelector("header.ufe-topbar");
+    if (!header) return;
+
+    header.querySelectorAll(".ufe-nav-dd").forEach(function (extra) { extra.remove(); });
+    document.querySelectorAll("a[href$='index.html']").forEach(function (oldA) {
+      if (!oldA.classList.contains("ufe-dd-home-item")) {
+        oldA.style.display = "none";
+      }
+    });
+
+    var boxes = Array.from(header.querySelectorAll(".ufe-dd-box"));
+    var box = boxes[0];
+    boxes.slice(1).forEach(function (b) { b.remove(); });
+
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ufe-dd-box";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ufe-dd-trigger";
+
+      var panel = document.createElement("div");
+      panel.className = "ufe-dd-panel";
+
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        box.classList.toggle("is-open");
+      });
+
+      box.appendChild(btn);
+      box.appendChild(panel);
+      var sw = header.querySelector("[data-lang-switcher]");
+      header.insertBefore(box, sw || header.firstChild);
+    }
+
+    var trigger = box.querySelector(".ufe-dd-trigger");
+    var panel = box.querySelector(".ufe-dd-panel");
+    if (trigger) trigger.textContent = menuLabel(l);
+
+    if (panel) {
+      var homeLink = panel.querySelector("a.ufe-dd-home-item");
+      if (!homeLink) {
+        homeLink = document.createElement("a");
+        homeLink.href = "./index.html";
+        homeLink.className = "ufe-dd-home-item";
+        panel.appendChild(homeLink);
+      }
+      homeLink.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+      homeLink.textContent = homeLabel(l);
+    }
+
+    document.querySelectorAll("label").forEach(function (lbl) {
+      var txt = (lbl.textContent || "").replace(/\s+/g, " ").trim();
+      if (/تاريخ البداية|issue date|date de d[eé]but/i.test(txt)) {
+        lbl.textContent = l === "ar" ? "تاريخ البداية" : (l === "fr" ? "Date de debut" : "Start Date");
+      } else if (/تاريخ النهاية|end date|date de fin/i.test(txt)) {
+        lbl.textContent = l === "ar" ? "تاريخ النهاية" : (l === "fr" ? "Date de fin" : "End Date");
+      } else if (/api\s*url|url\s*api|عنوان الـ/i.test(txt)) {
+        lbl.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+        lbl.textContent = l === "ar" ? "عنوان الـ API:" : (l === "fr" ? "URL API :" : "API URL:");
+      }
+    });
+
+    document.querySelectorAll("h1, h2, h3, h4").forEach(function (hd) {
+      if (hd.children.length > 0) return;
+      var txt = (hd.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^\s*(?:1\.|\.1|academic year|annee \/ semestre|إضافة سنة)/i.test(txt)) {
+        hd.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+        hd.textContent = l === "ar" ? "1. إضافة سنة / فصل دراسي" : (l === "fr" ? "1. Ajouter Annee / Semestre" : "1. Add Academic Year / Term");
+      } else if (/^\s*(?:2\.|\.2|add course|ajouter un cours|إضافة مقرر)/i.test(txt)) {
+        hd.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+        hd.textContent = l === "ar" ? "2. إضافة مقرر (Course)" : (l === "fr" ? "2. Ajouter un Cours" : "2. Add Course");
+      } else if (/^\s*(?:3\.|\.3|course offering|offre de cours|ربط عرض دراسي)/i.test(txt)) {
+        hd.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+        hd.textContent = l === "ar" ? "3. ربط عرض دراسي (Course Offering)" : (l === "fr" ? "3. Lier une Offre de Cours" : "3. Link Course Offering");
+      }
+    });
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (!ev.target || !ev.target.closest || !ev.target.closest(".ufe-dd-box")) {
+      document.querySelectorAll(".ufe-dd-box.is-open").forEach(function (b) { b.classList.remove("is-open"); });
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      document.querySelectorAll(".ufe-dd-box.is-open").forEach(function (b) { b.classList.remove("is-open"); });
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function () {
+    syncSetup();
+    setTimeout(syncSetup, 150);
+    setTimeout(syncSetup, 500);
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest && (ev.target.closest("[data-lang-switcher]") || ev.target.closest("[data-lang-floating]"))) {
+      setTimeout(syncSetup, 80);
+      setTimeout(syncSetup, 250);
+    }
+  });
+})();
+</script>
 </body>
-</html>

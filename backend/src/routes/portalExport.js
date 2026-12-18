@@ -1,4 +1,5 @@
-﻿import express from "express";
+﻿import { getReqLang, normalizeLang, tBackend } from "../utils/i18n.js";
+import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
@@ -13,10 +14,11 @@ const { pool } = require("../config/db.js");
 
 const router = express.Router();
 
-const TEMPLATE_PATH = path.join(backendDir, "notes_s1_s2_English.xlsx");
+const TEMPLATE_PATH = path.join(backendDir, "notes_s1_s2_FR_EN.xlsx");
 const OUTPUT_PATH = path.join(backendDir, "output_s1_s2_populated.xlsx");
 
 router.get("/export-workbook", async (req, res) => {
+  const lang = getReqLang(req);
 try {
 const academicYear = String(req.query.academic_year || "2026-2027").trim();
 const { rows } = await pool.query(

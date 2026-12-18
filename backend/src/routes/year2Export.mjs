@@ -1,4 +1,5 @@
-﻿import express from "express";
+﻿import { getReqLang, normalizeLang, tBackend } from "../utils/i18n.js";
+import express from "express";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import fs from "fs";
@@ -11,6 +12,7 @@ const OUT_FILE = "E:\\UFE - projects\\results-and-exams-control\\Year2_S3_S4_Res
 const DSN = process.env.CONTROL_PG_DSN || "postgresql://rec_admin:rec_pass@127.0.0.1:5433/result_and_exam_control_db";
 
 router.get("/year2-s3-s4", async (req, res) => {
+  const lang = getReqLang(req);
   try {
     if (!fs.existsSync(OUT_FILE) && fs.existsSync(PY_SCRIPT)) {
       await execFileAsync("python", [PY_SCRIPT], {

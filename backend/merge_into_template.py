@@ -5,7 +5,7 @@ import psycopg2
 import openpyxl
 
 BASE_DIR = Path(__file__).resolve().parent
-TEMPLATE_PATH = BASE_DIR / "notes_s1_s2_English.xlsx"
+TEMPLATE_PATH = BASE_DIR / "notes_s1_s2_FR_EN.xlsx"
 OUTPUT_PATH = BASE_DIR / "notes_s1_s2_populated.xlsx"
 
 # Year 1 - Semester 1 (Y1 / S1) course & SAE alias mapping
@@ -131,7 +131,20 @@ def build_sheet_student_index(ws):
     return entries
 
 
+
+MANUAL_NAME_ALIASES = {
+    "yussef khaled mahran": ["abdellatif yusuf", "yusuf abdellatif"],
+    "yar brgo siragan mgrditsh dirnrsisian": ["dernersessian yar", "yar dernersessian"],
+    "lana ahmed mohamed elsayed": ["rawash lana", "lana rawash"],
+}
+
 def find_student_row(entries, db_full_name: str):
+    if db_full_name:
+        _alias_key = " ".join(str(db_full_name).lower().split())
+        for _cand in MANUAL_NAME_ALIASES.get(_alias_key, []):
+            _r = find_student_row(entries, _cand)
+            if _r is not None:
+                return _r
     parts = norm_token(db_full_name).split()
     if not parts:
         return None

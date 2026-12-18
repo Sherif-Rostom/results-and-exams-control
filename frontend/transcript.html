@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>كشف الدرجات الأكاديمي — Student Transcript</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+.topbar { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.btn { border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: #1d4ed8; color: #fff; }
+.btn-dark { background: #334155; color: #fff; }
+.btn-light { background: #e2e8f0; color: #0f172a; }
+.container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+.panel { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); margin-bottom: 16px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
+.sheet-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; gap: 16px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.meta-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+.meta-label { font-size: 12px; color: #475569; }
+.meta-val { font-size: 15px; font-weight: 700; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
+th { background: #f8fafc; font-weight: 700; }
+.badge-pass { color: #166534; background: #dcfce7; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.badge-warn { color: #991b1b; background: #fee2e2; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.status-msg { color: #475569; font-size: 13px; margin-top: 8px; }
+@media print { .no-print { display: none !important; } body { background: #fff; } .panel { box-shadow: none; border: 1px solid #cbd5e1; } }
+</style></head><body>
+<script src="./i18n.js"></script><header class="topbar no-print"><div><div style="font-size:18px;font-weight:700">كشف الدرجات الأكاديمي — Student Transcript</div><div style="font-size:12px;color:#cbd5e1">UFE Digital Marketing — Results & Exams Control</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="window.print()">طباعة / حفظ PDF</button><a href="./index.html" class="btn btn-light"><span data-i18n="backHomeBtn">العودة للرئيسية</span></a></div></header><main class="container"><section class="panel no-print"><div class="controls"><label for="studentSelect"><strong>اختر الطالب:</strong></label><select id="studentSelect" style="min-width:300px"><option value="">-- جاري تحميل قائمة الطلاب --</option></select><label for="apiBaseInput"><strong>عنوان الـ API:</strong></label><input id="apiBaseInput" type="text" value="http://localhost:4000" style="width:190px"/><button id="loadBtn" class="btn btn-dark">عرض الكشف</button></div><div id="statusMsg" class="status-msg"></div></section><section id="transcriptSheet" class="panel" style="display:none"><div class="sheet-header"><div><h2 style="margin:0 0 4px">كشف الدرجات الأكاديمي — Student Transcript</h2><div style="font-size:13px;color:#475569">الجامعة الفرنسية في مصر (UFE) — برنامج التسويق الرقمي</div></div><div style="text-align:left;font-size:12px;color:#475569"><div>تاريخ الإصدار: <span id="issueDate"></span></div><div>حالة القيد: <span id="stuStatus">-</span></div></div></div><div class="meta-grid"><div class="meta-box"><div class="meta-label">اسم الطالب</div><div class="meta-val" id="stuName">-</div></div><div class="meta-box"><div class="meta-label">كود الطالب / ID</div><div class="meta-val" id="stuCode">-</div></div><div class="meta-box"><div class="meta-label">المستوى والمجموعة</div><div class="meta-val" id="stuLevel">-</div></div><div class="meta-box"><div class="meta-label">المتوسط العام (/20)</div><div class="meta-val" id="stuAvg">-</div></div><div class="meta-box"><div class="meta-label">نسبة الحضور</div><div class="meta-val" id="stuAtt">-</div></div><div class="meta-box"><div class="meta-label">عدد المقررات</div><div class="meta-val" id="stuCnt">-</div></div></div><h3 style="margin:12px 0 6px">بيان المقررات والدرجات</h3><table><thead><tr><th>#</th><th>كود المقرر</th><th>اسم المقرر</th><th>الفصل / الجلسة</th><th>الدرجة (/20)</th><th>التقدير المبدئي</th></tr></thead><tbody id="coursesBody"></tbody></table><div id="decisionsSection" style="margin-top:16px;display:none"><h3 style="margin:12px 0 6px">قرارات السنة واللجنة (RCUE / Jury)</h3><table><thead><tr><th>Year</th><th>Level</th><th>System Decision</th><th>Post Jury</th><th>Notes</th></tr></thead><tbody id="decisionsBody"></tbody></table></div></section></main><script>﻿const sel = document.getElementById("studentSelect");
+const apiInput = document.getElementById("apiBaseInput");
+const statusEl = document.getElementById("statusMsg");
+const sheetEl = document.getElementById("transcriptSheet");
+
+function getApi() {
+  return (apiInput.value || "http://localhost:4000").replace(/\/+$/, "");
+}
+
+async function loadStudents() {
+  try {
+    const res = await fetch(getApi() + "/api/transcript/students");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const list = data.students || [];
+    sel.innerHTML = '<option value="">-- اختر طالباً من القائمة --</option>';
+    for (const s of list) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = (s.display_name || "") + " (" + (s.student_code || "ID " + s.id) + ") - " + (s.academic_level || "");
+      sel.appendChild(opt);
+    }
+    statusEl.textContent = "Loaded: " + list.length;
+    const q = new URLSearchParams(location.search).get("studentId") || new URLSearchParams(location.search).get("student_id");
+    if (q && list.some((x) => String(x.id) === String(q))) {
+      sel.value = q;
+      await loadTranscript(q);
+    }
+  } catch (err) {
+    statusEl.textContent = "Error: " + err.message;
+  }
+}
+
+function setTextSafe(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    async function loadTranscript(id) {
+  if (!id) { sheetEl.style.display = "none"; return; }
+  const u = new URL(location.href);
+  u.searchParams.set("studentId", id);
+  history.replaceState({}, "", u.toString());
+  try {
+    const res = await fetch(getApi() + "/api/transcript/" + encodeURIComponent(id));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const stu = data.student || {}, sum = data.summary || {}, courses = data.courses || [], decisions = data.decisions || [];
+    setTextSafe("issueDate", new Date().toLocaleDateString("en-GB"));
+    setTextSafe("stuStatus", stu.status || "-");
+    setTextSafe("stuName", stu.full_name_en || stu.full_name_ar || sum.full_name || "-");
+    setTextSafe("stuCode", (stu.student_code || "-") + " (ID: " + stu.id + ")");
+    setTextSafe("stuLevel", (stu.academic_level || "-") + (stu.group_name ? " / " + stu.group_name : ""));
+    setTextSafe("stuAvg", sum.avg_out_of_20 != null ? Number(sum.avg_out_of_20).toFixed(2) + " / 20" : "-");
+    setTextSafe("stuAtt", sum.att_pct != null ? Number(sum.att_pct).toFixed(1) + "% (" + (sum.present_cnt ?? 0) + "/" + (sum.total_sessions ?? 0) + ")" : "-");
+    setTextSafe("stuCnt", sum.courses_cnt ?? courses.length);
+
+    const tbody = document.getElementById("coursesBody");
+    tbody.innerHTML = courses.length === 0 ? '<tr><td colspan="6" style="text-align:center">-</td></tr>' : courses.map((c, idx) => {
+      const sc = c.score_out_of_20 != null ? Number(c.score_out_of_20) : null;
+      const ok = sc != null && sc >= 10;
+      const bg = sc == null ? "-" : (ok ? "ناجح / مستوفٍ" : "أقل من 10");
+      const sess = c.session_name || c.session_code || c.academic_session_id || "-";
+      return "<tr><td>" + (idx + 1) + "</td><td>" + (c.course_code || "-") + "</td><td>" + (c.course_title || "-") + "</td><td>" + sess + "</td><td><strong>" + (sc != null ? sc.toFixed(2) : "-") + "</strong></td><td><span class=\"" + (ok ? "badge-pass" : "badge-warn") + "\">" + bg + "</span></td></tr>";
+    }).join("");
+
+    const decSec = document.getElementById("decisionsSection"), decBody = document.getElementById("decisionsBody");
+    if (decisions.length > 0) {
+      decSec.style.display = "block";
+      decBody.innerHTML = decisions.map((d) => "<tr><td>" + (d.academic_year_label || "-") + "</td><td>" + (d.academic_level || "-") + "</td><td>" + (d.system_year_decision || "-") + "</td><td>" + (d.post_jury_code || "-") + "</td><td>" + (d.jury_notes || d.decision_justification || "-") + "</td></tr>").join("");
+    } else {
+      decSec.style.display = "none";
+    }
+    sheetEl.style.display = "block";
+    statusEl.textContent = "تم عرض كشف الدرجات بنجاح.";
+  } catch (err) {
+    sheetEl.style.display = "none";
+    statusEl.textContent = "Error: " + err.message;
+  }
+}
+
+document.getElementById("loadBtn").addEventListener("click", () => loadTranscript(sel.value));
+sel.addEventListener("change", () => { if (sel.value) loadTranscript(sel.value); });
+loadStudents();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.UFE_I18N) return;
+  window.UFE_I18N.renderSwitcher(".topbar") || window.UFE_I18N.renderSwitcher(".hod-actions");
+  window.UFE_I18N.setLang(window.UFE_I18N.getLang());
+});
+</script>
+
+<!-- UFE_TRANSCRIPT_FINAL_LOCK -->
+<script>
+(function () {
+  function dedupeText(str) {
+    if (!str) return str;
+    var out = str;
+    out = out.replace(/(Date d'emission\s*:?\s*)+/gi, "Date d'emission : ");
+    out = out.replace(/(Issue Date\s*:?\s*)+/gi, "Issue Date: ");
+    out = out.replace(/(تاريخ الإصدار\s*:?\s*)+/g, "تاريخ الإصدار: ");
+    out = out.replace(/(Statut\s*:?\s*)+/gi, "Statut : ");
+    out = out.replace(/(Status\s*:?\s*)+/gi, "Status: ");
+    out = out.replace(/(حالة القيد\s*:?\s*)+/g, "حالة القيد: ");
+    out = out.replace(/(Active){2,}/gi, "Active");
+    out = out.replace(/(Actif){2,}/gi, "Actif");
+    out = out.replace(/(نشط){2,}/g, "نشط");
+    out = out.replace(/(غير نشط){2,}/g, "غير نشط");
+    out = out.replace(/نشط\s*active/gi, "نشط");
+    out = out.replace(/\s{2,}/g, " ");
+    return out;
+  }
+
+  function cleanMetaOnly() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement) continue;
+      if (node.parentElement.closest("script, style, table, input, select, option")) continue;
+      var v = node.nodeValue || "";
+      if (/date d'emission|issue date|تاريخ الإصدار|statut|status|حالة القيد|active|actif|نشط/i.test(v) && v.length < 180) {
+        var fixed = dedupeText(v);
+        if (fixed !== v) node.nodeValue = fixed;
+      }
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    cleanMetaOnly();
+    setTimeout(cleanMetaOnly, 250);
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest && (ev.target.closest("[data-lang-switcher]") || ev.target.closest("[data-lang-floating]") || ev.target.closest("button"))) {
+      setTimeout(cleanMetaOnly, 150);
+    }
+  });
+})();
+</script>
+</body>

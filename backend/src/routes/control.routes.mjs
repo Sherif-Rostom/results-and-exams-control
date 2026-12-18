@@ -1,3 +1,4 @@
+﻿import { getReqLang, normalizeLang, tBackend } from "../utils/i18n.js";
 import { Router } from "express";
 import { createRequire } from "module";
 import XLSX from "xlsx";
@@ -14,6 +15,7 @@ const { pool } = require("../config/db");
 const router = Router();
 
 router.get("/students-summary", async (req, res) => {
+  const lang = getReqLang(req);
   try {
     const { minAvg, search } = req.query;
     const conditions = [];
