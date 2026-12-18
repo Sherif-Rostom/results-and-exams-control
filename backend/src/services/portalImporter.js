@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 function getPortalDbConfig() {
   return {
     host: process.env.PORTAL_DB_HOST || "127.0.0.1",
-    port: Number(process.env.PORTAL_DB_PORT || 3306),
+    port: Number(process.env.PORTAL_DB_PORT || 3307),
     user: process.env.PORTAL_DB_USER || "root",
     password: process.env.PORTAL_DB_PASSWORD || "",
     database: process.env.PORTAL_DB_NAME || "digital_marketing_portal",
